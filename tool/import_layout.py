@@ -38,24 +38,7 @@ def import_layout(db, sources):
                 "SELECT page_number, line_number, first_word_id, last_word_id "
                 "FROM pages WHERE line_type='ayah' ORDER BY page_number, line_number"
             ).fetchall()
-    db.executescript("""
-        CREATE TABLE ayah_lines(
-            ayah_id INTEGER NOT NULL REFERENCES ayahs(id),
-            page INTEGER NOT NULL,
-            line INTEGER NOT NULL,
-            PRIMARY KEY(ayah_id, page, line));
-    """)
-    db.executescript('''
-        CREATE TABLE mushaf_lines(
-          page INTEGER NOT NULL, line INTEGER NOT NULL, kind TEXT NOT NULL,
-          centered INTEGER NOT NULL, surah INTEGER,
-          PRIMARY KEY(page,line));
-        CREATE TABLE mushaf_words(
-          id INTEGER PRIMARY KEY, ayah_id INTEGER NOT NULL REFERENCES ayahs(id),
-          page INTEGER NOT NULL, line INTEGER NOT NULL, glyph TEXT NOT NULL);
-        CREATE INDEX mushaf_words_page ON mushaf_words(page,line,id);
-'''
-    )
+    create_layout_tables(db)
     db.executemany("INSERT INTO mushaf_lines VALUES (?,?,?,?,?)",
         [(page, line, kind, centered, int(surah) if surah else None)
          for page, line, kind, centered, surah in page_lines])
@@ -88,3 +71,24 @@ def import_layout(db, sources):
         ("words_source", "https://qul.tarteel.ai/resources/quran-script/57"),
     ])
     return len(word_ayahs), len(spans)
+
+
+def create_layout_tables(db):
+    db.executescript("""
+        CREATE TABLE ayah_lines(
+            ayah_id INTEGER NOT NULL REFERENCES ayahs(id),
+            page INTEGER NOT NULL,
+            line INTEGER NOT NULL,
+            PRIMARY KEY(ayah_id, page, line));
+    """)
+    db.executescript('''
+        CREATE TABLE mushaf_lines(
+          page INTEGER NOT NULL, line INTEGER NOT NULL, kind TEXT NOT NULL,
+          centered INTEGER NOT NULL, surah INTEGER,
+          PRIMARY KEY(page,line));
+        CREATE TABLE mushaf_words(
+          id INTEGER PRIMARY KEY, ayah_id INTEGER NOT NULL REFERENCES ayahs(id),
+          page INTEGER NOT NULL, line INTEGER NOT NULL, glyph TEXT NOT NULL);
+        CREATE INDEX mushaf_words_page ON mushaf_words(page,line,id);
+'''
+    )

@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val signingFile = file(
+    providers.environmentVariable("HIFZ_UPLOAD_PROPERTIES")
+        .getOrElse("${System.getProperty("user.home")}/.local/share/hifz/play-signing/upload.properties")
+)
+val upload = Properties().apply {
+    if (signingFile.isFile) signingFile.inputStream().use { load(it) }
 }
 
 android {
@@ -16,10 +26,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.example.hifz"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -30,12 +37,21 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging { jniLibs.useLegacyPackaging = true }
+
+    signingConfigs {
+        create("upload") {
+            upload.getProperty("storeFile")?.let { storeFile = file(it) }
+            storePassword = upload.getProperty("storePassword")
+            keyAlias = upload.getProperty("keyAlias")
+            keyPassword = upload.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("upload")
         }
     }
 }
@@ -53,4 +69,9 @@ dependencies {
 
 flutter {
     source = "../.."
+}
+
+// Preserve existing development installs while giving Play its permanent ID.
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) {
+    it.applicationId.set("io.github.mount1ssir.hifz")
 }

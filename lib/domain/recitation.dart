@@ -89,7 +89,8 @@ List<RecitationWord> _printedWords(
         .toList();
     for (var i = 0; i < tokens.length; i++) {
       // QPC prints إل ياسين as one glyph in 37:130.
-      final glyph = ayah.surah == 37 && ayah.number == 130 && i == 2
+      final glyph =
+          !quran.plainLayout && ayah.surah == 37 && ayah.number == 130 && i == 2
           ? i
           : i + 1;
       final spelling = recitationSpelling(tokens[i]);

@@ -1,22 +1,22 @@
 # Hifz · حفظ
 
-Hifz is an Arabic-first Android Quran reader for memorization and revision. It includes a printed Mushaf reader, word-by-word recall, offline speech following, daily portions, reading goals, Arabic tafsir, and personal and daily adhkar. Learner progress stays on the device.
+**[تحميل تطبيق حفظ للأندرويد (.apk) · Download the Android APK](https://github.com/Mount1ssir/Hifz-open-source/releases/download/v0.1.0/Hifz-0.1.0.apk)**
 
-[Download the Hifz source code (.zip)](https://github.com/Mount1ssir/Hifz-open-source/archive/refs/heads/main.zip)
+The public Android edition includes the full Arabic Quran in Amiri Quran script, word-by-word recall, offline recitation, daily memorization, revision goals, and adhkar. Open the downloaded APK on Android 7.0 or later to install it.
 
-## Get started
+## Build the public edition
 
-Use Flutter 3.50.0 with Dart 3.14, the Android SDK, and Python 3. From the repository root:
+From a fresh checkout with Flutter 3.50.0, the Android SDK, and Python 3 installed:
 
 ```sh
+python3 tool/import_quran.py --plain
 flutter pub get
-flutter analyze
-flutter test test/domain
+flutter run
 ```
 
-These checks run entirely from the public checkout. The full reader and the remaining integration and widget tests require the local content described below.
+The importer verifies the bundled Tanzil sources and creates all 604 pages locally. The public edition uses its own line breaks. For a signed release, set `HIFZ_UPLOAD_PROPERTIES` to a private Java properties file containing `storeFile` (absolute keystore path), `storePassword`, `keyAlias`, and `keyPassword`, then run `flutter build apk --release`.
 
-## Prepare the offline reader
+## Optional printed layout, tajweed and tafsir for licensed builds
 
 1. Obtain the two QUL source archives for the [V1 printed layout](https://qul.tarteel.ai/resources/mushaf-layout/15) and [matching word script](https://qul.tarteel.ai/resources/quran-script/57) under terms that cover your use. Place the original files in `data/sources/` as `qpc-v1-15-lines.db.zip` and `qpc-v1-glyph-codes-wbw.json.zip`. The expected hashes are in `manifest.json` in that directory.
 2. Run `python3 tool/import_quran.py`. It checks the source hashes, combines the layout with the included Tanzil text and metadata, and writes the database and its checksum to `assets/data/`.
@@ -25,19 +25,6 @@ These checks run entirely from the public checkout. The full reader and the rema
 5. To enable tafsir, supply your authorized Arabic digital edition of Tafsir al-Jalalayn in `assets/tafsir/1.json` through `114.json`. Each file is a UTF-8 JSON array of the surah’s tafsir strings in ayah order, starting with ayah 1. The reader indexes this array by ayah number.
 
 The generated database, QUL archives, page fonts, tajweed maps, and tafsir JSON are ignored by Git. The local speech model, vocabulary, and Android speech runtime are included with their upstream notices.
-
-## Run on Android
-
-Enable USB debugging, connect the phone, and accept its authorization prompt. With the offline content prepared, run:
-
-```sh
-flutter doctor -v
-flutter devices
-flutter test
-flutter run -d DEVICE_ID
-```
-
-Replace `DEVICE_ID` with the identifier printed by Flutter. For a release APK, run `flutter build apk --release`. Configure your own Android release signing before store distribution.
 
 ## License
 

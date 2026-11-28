@@ -254,22 +254,23 @@ class _QuranScreenState extends State<QuranScreen> {
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'تفسير الصفحة',
-                      icon: const Icon(Icons.library_books_outlined),
-                      onPressed: _controller == null
-                          ? null
-                          : () => Navigator.push<void>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => TafsirScreen(
-                                  quran: widget.databases.quran,
-                                  page: _page,
-                                  initialAyah: _match?.id,
+                    if (!widget.databases.quran.plainLayout)
+                      IconButton(
+                        tooltip: 'تفسير الصفحة',
+                        icon: const Icon(Icons.library_books_outlined),
+                        onPressed: _controller == null
+                            ? null
+                            : () => Navigator.push<void>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => TafsirScreen(
+                                    quran: widget.databases.quran,
+                                    page: _page,
+                                    initialAyah: _match?.id,
+                                  ),
                                 ),
                               ),
-                            ),
-                    ),
+                      ),
                     IconButton(
                       tooltip: 'بحث في الآيات',
                       onPressed: _controller == null ? null : _search,

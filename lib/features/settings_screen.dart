@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/data/app_databases.dart';
@@ -83,34 +84,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text('اللغة العربية'),
                 subtitle: Text('لغة الواجهة الحالية'),
               ),
-              SwitchListTile(
-                secondary: const Icon(Icons.menu_book),
-                title: const Text('المصحف'),
-                subtitle: const Text('ألوان التجويد'),
-                value: widget.databases.quran.tajweed.value,
-                onChanged: _saving
-                    ? null
-                    : (enabled) async {
-                        setState(() => _saving = true);
-                        try {
-                          await widget.databases.user.setPreference(
-                            'tajweed_colors',
-                            enabled ? 1 : 0,
-                          );
-                          widget.databases.quran.tajweed.value = enabled;
-                        } catch (_) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('تعذر حفظ إعداد ألوان التجويد.'),
-                              ),
+              if (!widget.databases.quran.plainLayout)
+                SwitchListTile(
+                  secondary: const Icon(Icons.menu_book),
+                  title: const Text('المصحف'),
+                  subtitle: const Text('ألوان التجويد'),
+                  value: widget.databases.quran.tajweed.value,
+                  onChanged: _saving
+                      ? null
+                      : (enabled) async {
+                          setState(() => _saving = true);
+                          try {
+                            await widget.databases.user.setPreference(
+                              'tajweed_colors',
+                              enabled ? 1 : 0,
                             );
+                            widget.databases.quran.tajweed.value = enabled;
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'تعذر حفظ إعداد ألوان التجويد.',
+                                  ),
+                                ),
+                              );
+                            }
+                          } finally {
+                            if (mounted) setState(() => _saving = false);
                           }
-                        } finally {
-                          if (mounted) setState(() => _saving = false);
-                        }
-                      },
-              ),
+                        },
+                ),
             ],
           ),
         ),
@@ -194,6 +198,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: const Text('سياسة الخصوصية'),
+                onTap: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(builder: (_) => const _PrivacyPolicy()),
+                ),
+              ),
+              ListTile(
                 leading: const Icon(Icons.info_outline),
                 title: const Text('المصادر والتراخيص'),
                 onTap: () =>
@@ -203,6 +215,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ],
+    ),
+  );
+}
+
+class _PrivacyPolicy extends StatelessWidget {
+  const _PrivacyPolicy();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('سياسة الخصوصية')),
+    body: FutureBuilder<String>(
+      future: rootBundle.loadString('assets/data/privacy-ar.txt'),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Center(child: Text('تعذّر فتح سياسة الخصوصية.'));
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return ListView(
+          padding: const EdgeInsets.all(20),
+          children: [SelectableText(snapshot.requireData.trim())],
+        );
+      },
     ),
   );
 }

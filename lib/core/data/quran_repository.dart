@@ -70,6 +70,7 @@ class QuranRepository {
         for (final row in _db.select('SELECT key, value FROM metadata'))
           row['key'] as String: row['value'] as String,
       };
+      plainLayout = metadata['layout_id'] == 'tanzil-plain';
       if (metadata['riwayah'] != riwayah.id ||
           metadata['numbering'] != riwayah.numbering ||
           metadata['total_ayahs'] != riwayah.totalAyahs.toString()) {
@@ -81,6 +82,7 @@ class QuranRepository {
     }
   }
 
+  late final bool plainLayout;
   final tajweed = ValueNotifier<bool>(false);
   final Riwayah riwayah;
   final Database _db;

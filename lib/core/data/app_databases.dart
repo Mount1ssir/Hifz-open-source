@@ -69,7 +69,8 @@ class AppDatabases {
       ),
     );
     try {
-      quran.tajweed.value = await user.preference('tajweed_colors') == 1;
+      quran.tajweed.value =
+          !quran.plainLayout && await user.preference('tajweed_colors') == 1;
       timer.stop();
       final databases = AppDatabases._(quran, user, timer.elapsed);
       await databases.reminders.initialize();

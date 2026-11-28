@@ -17,6 +17,9 @@ Future<void> main() async {
     ], await rootBundle.loadString('assets/data/QUL-SOURCES.txt'));
   });
   LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Amiri Quran',
+    ], await rootBundle.loadString('assets/amiri/OFL.txt'));
     const notices = {
       'LICENSE': 'Quran ASR Small — Abdou',
       'SHERPA-LICENSE': 'sherpa-onnx',

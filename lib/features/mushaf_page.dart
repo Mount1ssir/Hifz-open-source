@@ -40,7 +40,7 @@ class MushafPage extends StatefulWidget {
   static Future<void> preload(QuranRepository quran, int page) async {
     if (page < 1 || page > 604) return;
     await Future.wait([
-      _MushafPageState.loadFont(page),
+      if (!quran.plainLayout) _MushafPageState.loadFont(page),
       if (quran.tajweed.value) _MushafPageState.prepareColorPage(page),
     ]);
     quran.pageLines(page);
@@ -58,7 +58,8 @@ class _MushafPageState extends State<MushafPage> {
   Iterable<MushafLine> get _lines => _lineFonts.keys;
   Map<MushafLine, String> _readLines() => {
     for (final page in [widget.page, ...widget.additionalPages])
-      for (final line in widget.quran.pageLines(page)) line: 'QpcPage$page',
+      for (final line in widget.quran.pageLines(page))
+        line: widget.quran.plainLayout ? 'AmiriQuran' : 'QpcPage$page',
   };
 
   final _colored = <MushafWord, (String, String)>{};
@@ -87,7 +88,8 @@ class _MushafPageState extends State<MushafPage> {
     final generation = ++_generation;
     final pages = [widget.page, ...widget.additionalPages];
     final colored = widget.quran.tajweed.value;
-    if (pages.any((page) => !_loadedFonts.contains(page))) {
+    if (!widget.quran.plainLayout &&
+        pages.any((page) => !_loadedFonts.contains(page))) {
       await Future.wait([for (final page in pages) loadFont(page)]);
     }
     if (!colored || !mounted || generation != _generation) return;
@@ -179,7 +181,8 @@ class _MushafPageState extends State<MushafPage> {
           ),
         );
       }
-      if (((widget.quran.tajweed.value && _colored.isEmpty) ||
+      if (!widget.quran.plainLayout &&
+          ((widget.quran.tajweed.value && _colored.isEmpty) ||
               !_loadedFonts.contains(widget.page) ||
               !widget.additionalPages.every(_loadedFonts.contains)) &&
           snapshot.connectionState != ConnectionState.done) {
@@ -344,7 +347,7 @@ class _MushafPageState extends State<MushafPage> {
           return Align(
             alignment: line.centered ? Alignment.center : Alignment.centerRight,
             child: Text(
-              '\u202e$text\u202c',
+              widget.quran.plainLayout ? text : '\u202e$text\u202c',
               textDirection: TextDirection.rtl,
               textScaler: TextScaler.noScaling,
               maxLines: 1,
