@@ -2,6 +2,8 @@
 
 Hifz is an Arabic-first Android Quran reader for memorization and revision. It includes a printed Mushaf reader, word-by-word recall, offline speech following, daily portions, reading goals, Arabic tafsir, and personal and daily adhkar. Learner progress stays on the device.
 
+[Download the Hifz source code (.zip)](https://github.com/Mount1ssir/Hifz-open-source/archive/refs/heads/main.zip)
+
 ## Get started
 
 Use Flutter 3.50.0 with Dart 3.14, the Android SDK, and Python 3. From the repository root:
