@@ -1,6 +1,6 @@
 # Hifz · حفظ
 
-**[تحميل تطبيق حفظ للأندرويد (.apk) · Download the Android APK](https://github.com/Mount1ssir/Hifz-open-source/releases/download/v0.1.0/Hifz-0.1.0.apk)**
+**[تحميل تطبيق حفظ للأندرويد (.apk) · Download the Android APK](https://github.com/Mount1ssir/Hifz-open-source/raw/refs/heads/downloads/Hifz-0.1.0.apk)**
 
 The public Android edition includes the full Arabic Quran in Amiri Quran script, word-by-word recall, offline recitation, daily memorization, revision goals, and adhkar. Open the downloaded APK on Android 7.0 or later to install it.
 
