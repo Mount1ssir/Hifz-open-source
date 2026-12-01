@@ -1,6 +1,6 @@
 # Hifz · حفظ
 
-The public Android edition includes the full Arabic Quran in Amiri Quran script, word-by-word recall, offline recitation, daily memorization, revision goals, and adhkar. Open the downloaded APK on Android 7.0 or later to install it.
+The public Android edition includes the full Arabic Quran in Amiri Quran script, word-by-word recall, offline recitation, daily memorization, revision goals, and adhkar.
 
 ## Build the public edition
 
