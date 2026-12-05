@@ -2,6 +2,15 @@
 
 The public Android edition includes the full Arabic Quran in Amiri Quran script, word-by-word recall, offline recitation, daily memorization, revision goals, and adhkar.
 
+## Get the source
+
+For a first session, open a page, hide a word, and use recall mode to check it. To build the app yourself, start with the public checkout below.
+
+```sh
+git clone https://github.com/Mount1ssir/Hifz-open-source.git
+cd Hifz-open-source
+```
+
 ## Build the public edition
 
 From a fresh checkout with Flutter 3.50.0, the Android SDK, and Python 3 installed:
